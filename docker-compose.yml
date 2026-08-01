@@ -1,0 +1,27 @@
+# Build + run the whole app with a single command:
+#   docker compose up --build
+# Then open http://localhost:3000/<room>/<player_name>
+services:
+  redtetris:
+    build: .
+    image: red-tetris
+    container_name: red-tetris
+    ports:
+      - '3000:3000'
+    # NODE_ENV is intentionally NOT forced here: `npm start` sets NODE_ENV=production for the
+    # app itself, while leaving `docker compose run … npm test` in the proper test env (forcing
+    # production would break React Testing Library).
+    environment:
+      PORT: '3000'
+      HOST: '0.0.0.0'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

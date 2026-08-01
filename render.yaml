@@ -1,0 +1,20 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# One web service: builds the SPA and serves it together with socket.io from a single
+# long-running Node process (the architecture this app needs — see docs/deployment.md).
+#
+# NOTE: NODE_ENV is intentionally NOT set here. Setting it to "production" would make the
+# build's `npm install` skip devDependencies (vite, typescript) and break `npm run build`.
+# The `npm start` script sets NODE_ENV=production for the runtime process only.
+services:
+  - type: web
+    name: red-tetris
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
